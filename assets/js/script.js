@@ -10,6 +10,9 @@ function toggleMenu() {
 }
 
 function closeMenu() {
-    var x = document.getElementById('menu');
-    x.style.display = 'none';
+    // only collapse the menu on narrow screens (mobile)
+    if (window.innerWidth <= 1024) {
+        var x = document.getElementById('menu');
+        x.style.display = 'none';
+    }
 }
