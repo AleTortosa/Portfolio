@@ -1,0 +1,79 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Más reciente primero. Añadir aquí nuevas experiencias.
+const items = [
+  {
+    empresa: 'La M de Marketing',
+    lugar: 'Valencia',
+    rol: t('exp.lamRole'),
+    fechas: t('exp.lamDates'),
+    texto: t('exp.lamBody'),
+  },
+];
+---
+
+<section id="experiencia" class="wrap section">
+  <div class="sec-h"><h2>{t('exp.title')}</h2></div>
+  <ol class="timeline">
+    {
+      items.map((it) => (
+        <li class="g12" data-c="Experiencia">
+          <span class="when">{it.fechas}</span>
+          <div class="what">
+            <h3>{it.empresa}</h3>
+            <p class="role">
+              {it.rol} · {it.lugar}
+            </p>
+            <p class="txt">{it.texto}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  li {
+    padding-block: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .when {
+    grid-column: 1 / span 3;
+    font: 500 var(--t-sm) / 1.6 var(--f-mono);
+    color: var(--sig);
+  }
+  .what {
+    grid-column: 5 / span 8;
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'wdth' 80, 'opsz' 48;
+  }
+  .role {
+    margin: 8px 0 14px;
+    font: 400 var(--t-sm) / 1.4 var(--f-mono);
+    color: var(--dim);
+  }
+  .txt {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--dim);
+  }
+</style>

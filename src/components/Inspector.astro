@@ -1,0 +1,93 @@
+---
+/**
+ * MODO INSPECCIÓN (tecla G o botón de la navegación)
+ * Muestra la retícula de 12 columnas y etiqueta cada bloque marcado con
+ * data-c="Nombre" con su ancho y tamaño de letra.
+ */
+---
+
+<div class="gridov" aria-hidden="true">
+  <div class="wrap g12">
+    {Array.from({ length: 12 }, () => <span />)}
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-inspect-toggle]');
+
+  function label() {
+    document.querySelectorAll<HTMLElement>('[data-c]').forEach((el) => {
+      const fs = Math.round(parseFloat(getComputedStyle(el).fontSize));
+      const w = Math.round(el.getBoundingClientRect().width);
+      el.dataset.cl = `${el.dataset.c} · ${w}w · ${fs}px`;
+    });
+  }
+
+  function set(on: boolean) {
+    root.classList.toggle('inspect', on);
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(on)));
+    if (on) label();
+  }
+
+  const isOn = () => root.classList.contains('inspect');
+
+  buttons.forEach((b) => b.addEventListener('click', () => set(!isOn())));
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key.toLowerCase() !== 'g' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName)) return;
+    set(!isOn());
+  });
+  window.addEventListener('resize', () => isOn() && label());
+</script>
+
+<style is:global>
+  .gridov {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    pointer-events: none;
+  }
+  .gridov .g12 {
+    height: 100%;
+  }
+  .gridov span {
+    background: color-mix(in srgb, var(--insp) 8%, transparent);
+    border-inline: 1px solid color-mix(in srgb, var(--insp) 35%, transparent);
+  }
+  @media (max-width: 760px) {
+    .gridov span {
+      grid-column: auto !important;
+    }
+    .gridov span:nth-child(n + 5) {
+      display: none;
+    }
+  }
+  .inspect .gridov {
+    display: block;
+  }
+  .inspect [data-c] {
+    outline: 1px dashed var(--insp);
+    outline-offset: -1px;
+  }
+  .inspect [data-c]:not(.abs) {
+    position: relative;
+  }
+  .inspect [data-c]::after {
+    content: attr(data-cl);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 45;
+    padding: 1px 5px;
+    background: var(--insp);
+    color: #fff;
+    font: 500 10px / 1.5 var(--f-mono);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+</style>

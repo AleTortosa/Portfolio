@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets';
+import foto from '../assets/foto.jpg';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Herramientas: solo las que puedas defender en una entrevista.
+const grupos = [
+  { titulo: t('about.design'), items: ['Figma', 'Illustrator', 'Photoshop', 'Premiere'] },
+  { titulo: t('about.frontend'), items: ['HTML', 'CSS', 'JavaScript', 'Astro', 'Bootstrap'] },
+  { titulo: t('about.backend'), items: ['Python', 'Django', 'PHP', 'MySQL / MariaDB'] },
+  { titulo: t('about.other'), items: ['Git', 'Docker', 'Android Studio', 'Java', 'C++'] },
+];
+---
+
+<section id="sobre-mi" class="wrap section g12 about">
+  <div class="sec-h head"><h2>{t('about.title')}</h2></div>
+  <figure class="photo" data-c="Retrato">
+    <Image src={foto} alt="Alejandro Tortosa" widths={[320, 640]} sizes="(max-width: 760px) 100vw, 25vw" />
+  </figure>
+  <div class="body">
+    <p class="lead" data-c="Bio">{t('about.body')}</p>
+    <h3 class="tag">{t('about.tools')}</h3>
+    <dl class="tools" data-c="Herramientas">
+      {
+        grupos.map((g) => (
+          <div>
+            <dt>{g.titulo}</dt>
+            <dd>
+              <ul class="chips">{g.items.map((i) => <li>{i}</li>)}</ul>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .head {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .photo {
+    grid-column: 1 / span 3;
+    margin: 0;
+  }
+  .photo :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .body {
+    grid-column: 5 / span 8;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .lead {
+    max-width: 56ch;
+    margin: 0;
+    font-size: var(--t-lead);
+  }
+  h3 {
+    margin: 12px 0 0;
+  }
+  .tools {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .tools > div {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font: 500 var(--t-sm) / 1.4 var(--f-mono);
+    color: var(--dim);
+  }
+  dd {
+    margin: 0;
+  }
+  @media (max-width: 760px) {
+    .photo {
+      max-width: 280px;
+    }
+    .tools > div {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+</style>

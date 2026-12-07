@@ -1,0 +1,39 @@
+---
+/**
+ * Raíz "/": envía a /es/ o /en/.
+ * En Netlify lo hace antes el servidor (public/_redirects). Esto es la red de seguridad
+ * para `npm run dev` y otros hostings: 1) idioma elegido a mano, 2) idioma del navegador.
+ */
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alejandro Tortosa</title>
+    <meta name="robots" content="noindex" />
+    <link rel="alternate" hreflang="es" href="/es/" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <script is:inline>
+      (function () {
+        var lang = null;
+        try { lang = localStorage.getItem('lang'); } catch (e) {}
+        if (lang !== 'es' && lang !== 'en') {
+          var prefs = navigator.languages || [navigator.language || ''];
+          lang = 'es';
+          for (var i = 0; i < prefs.length; i++) {
+            var p = String(prefs[i]).toLowerCase();
+            if (p.indexOf('es') === 0 || p.indexOf('ca') === 0) { lang = 'es'; break; }
+            if (p.indexOf('en') === 0) { lang = 'en'; break; }
+          }
+        }
+        location.replace('/' + lang + '/');
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/es/" /></noscript>
+  </head>
+  <body style="background:#0d1321;color:#ede8da;font-family:monospace">
+    <p><a href="/es/">Español</a> · <a href="/en/">English</a></p>
+  </body>
+</html>

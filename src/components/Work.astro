@@ -1,0 +1,32 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { useTranslations, type Lang } from '../i18n/ui';
+import { getProyectos } from '../lib/proyectos';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const proyectos = await getProyectos(lang);
+---
+
+<section id="trabajo" class="wrap section work">
+  <div class="sec-h">
+    <h2>{t('work.title')}</h2>
+    <span class="count">[ {String(proyectos.length).padStart(2, '0')} ]</span>
+  </div>
+  <div class="list">
+    {proyectos.map((p) => <ProjectCard proyecto={p} lang={lang} />)}
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-bottom: 0;
+  }
+  .list > :global(.card:first-child) {
+    border-top: 0;
+    padding-top: 0;
+  }
+</style>

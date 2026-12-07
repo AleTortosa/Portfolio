@@ -1,0 +1,130 @@
+---
+import { path, swapLang, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const home = path(lang);
+---
+
+<header class="wrap nav" data-c="Nav">
+  <a class="logo" href={home}><b>A.</b>Tortosa</a>
+  <nav class="links" aria-label="Principal">
+    <a href={`${home}#trabajo`}>{t('nav.work')}</a>
+    <a href={`${home}#sobre-mi`}>{t('nav.about')}</a>
+    <a href={`${home}#contacto`}>{t('nav.contact')}</a>
+  </nav>
+  <div class="tools">
+    <a
+      class="pill"
+      href={swapLang(Astro.url.pathname, other)}
+      hreflang={other}
+      lang={other}
+      data-lang-switch={other}
+      aria-label={t('nav.langSwitch')}
+    >
+      <span class:list={{ on: lang === 'es' }}>ES</span>/<span class:list={{ on: lang === 'en' }}>EN</span>
+    </a>
+    {import.meta.env.DEV && (
+      <button class="pill" type="button" data-inspect-toggle aria-pressed="false">
+        {t('nav.inspect')} <kbd>G</kbd>
+      </button>
+    )}
+  </div>
+</header>
+
+<script>
+  // Recordar el idioma elegido a mano para que la raíz no vuelva a redirigir al otro.
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => {
+    a.addEventListener('click', () => {
+      try {
+        localStorage.setItem('lang', a.dataset.langSwitch ?? '');
+      } catch {}
+    });
+  });
+</script>
+
+<style>
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+    padding-block: 20px;
+    font: 500 var(--t-sm) / 1 var(--f-mono);
+  }
+  .logo {
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .logo b {
+    color: var(--sig);
+    font-weight: 600;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-left: auto;
+  }
+  .links a {
+    color: var(--dim);
+    text-decoration: none;
+  }
+  .links a:hover {
+    color: var(--fg);
+  }
+  .links a::before {
+    content: '/';
+    margin-right: 4px;
+    color: var(--sig);
+  }
+  .tools {
+    display: flex;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg-2);
+    color: var(--dim);
+    font: 500 var(--t-xs) / 1 var(--f-mono);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pill:hover {
+    border-color: var(--sig);
+    color: var(--fg);
+  }
+  .pill .on {
+    color: var(--fg);
+  }
+  .pill kbd {
+    font: inherit;
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+  .pill[aria-pressed='true'] {
+    background: var(--insp);
+    border-color: var(--insp);
+    color: #fff;
+  }
+  @media (max-width: 760px) {
+    .links {
+      order: 3;
+      width: 100%;
+      margin-left: 0;
+    }
+    .tools {
+      margin-left: auto;
+    }
+  }
+</style>

@@ -1,0 +1,148 @@
+---
+/**
+ * PLANTILLA DE TARJETA de proyecto (listado de la portada).
+ * Foto + tipo + título + resumen + tecnologías + botón "Ver proyecto".
+ * Todos los datos salen del .md del proyecto.
+ */
+import { Image } from 'astro:assets';
+import { path, useTranslations, type Lang } from '../i18n/ui';
+import { slugOf, type Proyecto } from '../lib/proyectos';
+
+interface Props {
+  proyecto: Proyecto;
+  lang: Lang;
+}
+
+const { proyecto, lang } = Astro.props;
+const { titulo, resumen, tipo, stack, portada, portadaAlt } = proyecto.data;
+const t = useTranslations(lang);
+const href = path(lang, `proyectos/${slugOf(proyecto)}`);
+---
+
+<article class="card" data-c="ProjectCard">
+  <div class="info">
+    <span class="tag">{tipo}</span>
+    <h3><a href={href}>{titulo}</a></h3>
+    <p>{resumen}</p>
+    <ul class="chips" aria-label="Stack">
+      {stack.map((s) => <li>{s}</li>)}
+    </ul>
+    <a class="btn" href={href} aria-label={`${t('work.more')}: ${titulo}`}>{t('work.more')} →</a>
+  </div>
+  <a class="frame" href={href} tabindex="-1" aria-hidden="true">
+    <span class="dim">{portada.width} px</span>
+    <Image
+      src={portada}
+      alt={portadaAlt}
+      widths={[480, 800, 1200]}
+      sizes="(max-width: 760px) 100vw, 64vw"
+      loading="lazy"
+    />
+  </a>
+</article>
+
+<style>
+  .card {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    padding-block: clamp(40px, 5vw, 64px);
+    border-top: 1px solid var(--line);
+  }
+  .card > * {
+    min-width: 0;
+  }
+  .info {
+    grid-column: 1 / span 4;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--t-h3);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'wdth' 75, 'opsz' 96;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    color: var(--sig);
+  }
+  p {
+    max-width: 44ch;
+    margin: 0;
+    color: var(--dim);
+  }
+  .frame {
+    grid-column: 5 / span 8;
+    position: relative;
+    display: block;
+    padding: 14px;
+  }
+  .frame::before,
+  .frame::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--sig);
+    transition: width 0.3s, height 0.3s;
+  }
+  .frame::before {
+    top: 0;
+    left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .frame::after {
+    right: 0;
+    bottom: 0;
+    border-left: 0;
+    border-top: 0;
+  }
+  .card:hover .frame::before,
+  .card:hover .frame::after {
+    width: 44px;
+    height: 44px;
+  }
+  .frame :global(img) {
+    width: 100%;
+    border-radius: 2px;
+  }
+  .dim {
+    position: absolute;
+    top: -4px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    translate: 0 -100%;
+    font: 400 10px / 1 var(--f-mono);
+    color: var(--dim);
+  }
+  .dim::before,
+  .dim::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  @media (max-width: 760px) {
+    .card {
+      grid-template-columns: 1fr;
+    }
+    .info,
+    .frame {
+      grid-column: 1;
+    }
+    .frame {
+      order: -1;
+      margin-top: 12px;
+    }
+  }
+</style>

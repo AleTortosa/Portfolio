@@ -1,0 +1,28 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="wrap footer">
+  <span>© {year} Alejandro Tortosa</span>
+  <span>{t('footer.made')}</span>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 28px 40px;
+    border-top: 1px solid var(--line);
+    font: 400 var(--t-sm) / 1.4 var(--f-mono);
+    color: var(--dim);
+  }
+</style>

@@ -1,0 +1,4 @@
+# Netlify: detección de idioma en el servidor al entrar por la raíz.
+# Navegador en inglés -> /en/, cualquier otro -> /es/
+/  /en/  302  Language=en
+/  /es/  302

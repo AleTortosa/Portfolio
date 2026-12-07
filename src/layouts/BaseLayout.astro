@@ -1,0 +1,80 @@
+---
+/**
+ * Esqueleto común de todas las páginas: <head>, navegación, footer y modo inspección.
+ */
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+// El inspector solo se importa en desarrollo: en el build no entra ni su CSS ni su JS
+const Inspector = import.meta.env.DEV ? (await import('../components/Inspector.astro')).default : null;
+import { languages, swapLang, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+}
+
+const { lang, title, description } = Astro.props;
+const t = useTranslations(lang);
+const pageTitle = title ? `${title} · Alejandro Tortosa` : t('meta.title');
+const pageDescription = description ?? t('meta.description');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogLocale = lang === 'es' ? 'es_ES' : 'en_GB';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    {
+      (Object.keys(languages) as Lang[]).map((l) => (
+        <link rel="alternate" hreflang={l} href={new URL(swapLang(Astro.url.pathname, l), Astro.site)} />
+      ))
+    }
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">{t('nav.skip')}</a>
+    <Nav lang={lang} />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    {/* Modo inspección (tecla G): solo con `npm run dev`, nunca en la web publicada */}
+    {Inspector && <Inspector />}
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: 100;
+    padding: 10px 14px;
+    background: var(--sig);
+    color: var(--sig-ink);
+    font: 600 var(--t-sm) / 1 var(--f-mono);
+  }
+  .skip:focus {
+    top: 16px;
+  }
+</style>

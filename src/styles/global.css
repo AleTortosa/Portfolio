@@ -1,0 +1,275 @@
+/* =========================================================
+   DIRECCIÓN B · FICHA TÉCNICA
+   Navy + hueso + amarillo de obra. Grotesca condensada para
+   titulares, monoespaciada para datos. Retícula de 12 columnas.
+   ========================================================= */
+
+:root {
+  /* Color */
+  --bg: #0d1321;
+  --bg-2: #121a2c;
+  --fg: #ede8da;
+  --dim: #8f98ae;
+  --line: #28324c;
+  --sig: #ffc21a;
+  --sig-ink: #0d1321;
+  --insp: #ff2bd6; /* solo modo inspección */
+
+  /* Tipografía */
+  --f-display: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  /* Escala */
+  --t-xs: 0.75rem;   /* 12 etiquetas mono */
+  --t-sm: 0.8125rem; /* 13 datos mono */
+  --t-base: 1rem;
+  --t-lead: clamp(1.0625rem, 1.45vw, 1.1875rem);
+  --t-h3: clamp(2.4rem, 5vw, 4.6rem);
+  --t-h2: clamp(1.8rem, 3.4vw, 3rem);
+  --t-h1: clamp(2.8rem, 9.4vw, 9.6rem);
+
+  /* Retícula */
+  --maxw: 1360px;
+  --gut: max(16px, 3vw);
+  --gap: 24px;
+  --sec: clamp(56px, 8vw, 112px);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-display);
+  font-size: var(--t-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sig);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--sig);
+  color: var(--sig-ink);
+}
+
+/* ---------- Utilidades de maquetación ---------- */
+
+.wrap {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-left: max(var(--gut), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gut), env(safe-area-inset-right, 0px));
+}
+
+.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.g12 > * {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .g12 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .g12 > * {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+.section {
+  padding-block: var(--sec);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 24px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Piezas de texto reutilizables ---------- */
+
+.eyebrow {
+  margin: 0 0 22px;
+  font: 500 var(--t-xs) / 1.4 var(--f-mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 2px;
+  margin-right: 10px;
+  vertical-align: 4px;
+  background: var(--sig);
+}
+
+.sec-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+.sec-h h2 {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variation-settings: 'wdth' 80, 'opsz' 72;
+}
+.sec-h .count {
+  font: 500 var(--t-xs) / 1 var(--f-mono);
+  color: var(--dim);
+}
+
+.tag {
+  font: 500 11px / 1 var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sig);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chips li {
+  font: 500 var(--t-xs) / 1 var(--f-mono);
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--sig);
+  color: var(--sig-ink);
+  font: 600 var(--t-sm) / 1 var(--f-mono);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover {
+  background: var(--fg);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--line);
+}
+.btn--ghost:hover {
+  background: var(--bg-2);
+  border-color: var(--sig);
+}
+
+/* Texto largo generado desde Markdown (páginas de proyecto) */
+.prose {
+  max-width: 68ch;
+  font-size: var(--t-lead);
+  color: var(--dim);
+}
+.prose h2 {
+  margin: 2.4em 0 0.6em;
+  color: var(--fg);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  font-variation-settings: 'wdth' 80, 'opsz' 48;
+}
+.prose h2:first-child {
+  margin-top: 0;
+}
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 1em;
+}
+.prose li {
+  margin-bottom: 0.35em;
+}
+.prose li::marker {
+  color: var(--sig);
+}
+.prose strong {
+  color: var(--fg);
+}
+
+/* Entrada del titular: las líneas suben una vez */
+.rise {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.rise > span {
+  display: block;
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+.rise + .rise > span {
+  animation-delay: 0.08s;
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

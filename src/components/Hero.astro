@@ -1,0 +1,73 @@
+---
+import Ficha from './Ficha.astro';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="wrap g12 hero">
+  <div class="hl">
+    <p class="eyebrow">{t('hero.eyebrow')}</p>
+    <h1 data-c="H1 Hero">
+      <span class="rise"><span>{t('hero.line1')}</span></span>
+      <span class="rise"><span>{t('hero.line2a')} <em>{t('hero.line2b')}</em></span></span>
+    </h1>
+    <p class="intro" data-c="Intro">
+      <strong>{t('hero.introStrong')}</strong>{' '}
+      {t('hero.intro')}
+    </p>
+  </div>
+  <Ficha
+    class="sheet"
+    titulo={t('sheet.title')}
+    etiqueta="v.2026"
+    filas={[
+      { label: t('sheet.role'), value: t('sheet.roleValue') },
+      { label: t('sheet.base'), value: t('sheet.baseValue') },
+      { label: t('sheet.stack'), value: 'Django · JS · Figma' },
+      { label: t('sheet.languages'), value: 'ES · CA · EN' },
+      { label: t('sheet.status'), value: t('sheet.statusValue'), ok: true },
+    ]}
+  />
+</section>
+
+<style>
+  .hero {
+    align-items: end;
+    padding-block: clamp(36px, 6vw, 88px) clamp(48px, 7vw, 104px);
+  }
+  .hl {
+    grid-column: 1 / span 8;
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--t-h1);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'wdth' 75, 'opsz' 96;
+    text-wrap: balance;
+  }
+  em {
+    font-style: normal;
+    background: linear-gradient(var(--sig), var(--sig)) 0 88% / 100% 0.14em no-repeat;
+  }
+  .intro {
+    max-width: 50ch;
+    margin: 28px 0 0;
+    font-size: var(--t-lead);
+    color: var(--dim);
+    font-variation-settings: 'opsz' 14;
+  }
+  .intro strong {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .hero :global(.sheet) {
+    grid-column: 9 / span 4;
+  }
+</style>

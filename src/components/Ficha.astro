@@ -1,0 +1,100 @@
+---
+/**
+ * FICHA TÉCNICA reutilizable (hero de la portada y cabecera de cada proyecto).
+ * <Ficha titulo="Ficha" etiqueta="v.2026" filas={[{ label: 'Rol', value: '...' }]} />
+ */
+export interface Fila {
+  label: string;
+  value: string;
+  href?: string;
+  /** Punto amarillo de "activo" */
+  ok?: boolean;
+}
+
+interface Props {
+  titulo: string;
+  etiqueta?: string;
+  filas: Fila[];
+  class?: string;
+}
+
+const { titulo, etiqueta, filas, class: className } = Astro.props;
+---
+
+<aside class:list={['ficha', className]} data-c="Ficha">
+  <div class="t"><span>{titulo}</span>{etiqueta && <span>{etiqueta}</span>}</div>
+  <dl>
+    {
+      filas.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd class:list={{ ok: f.ok }}>
+            {f.href ? (
+              <a href={f.href} target={f.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+                {f.value} ↗
+              </a>
+            ) : (
+              f.value
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</aside>
+
+<style>
+  .ficha {
+    margin: 0;
+    padding: 18px 18px 6px;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    font: 400 var(--t-sm) / 1.4 var(--f-mono);
+  }
+  .t {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--dim);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  dl {
+    margin: 0;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 11px;
+    border-bottom: 1px dashed var(--line);
+  }
+  dl > div:last-child {
+    border-bottom: 0;
+  }
+  dt {
+    color: var(--dim);
+  }
+  dd {
+    margin: 0;
+  }
+  dd a {
+    color: var(--sig);
+    text-decoration: none;
+  }
+  dd a:hover {
+    text-decoration: underline;
+  }
+  .ok::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--sig);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sig) 25%, transparent);
+  }
+</style>

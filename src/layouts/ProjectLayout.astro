@@ -1,0 +1,294 @@
+---
+/**
+ * PLANTILLA DE DETALLE de proyecto. La usan todas las páginas /[lang]/proyectos/[slug]/.
+ * Cabecera + ficha → portada con cotas y anotaciones → texto del .md con índice → siguiente proyecto.
+ */
+import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import Ficha, { type Fila } from '../components/Ficha.astro';
+import { path, useTranslations, type Lang } from '../i18n/ui';
+import { slugOf, type Proyecto } from '../lib/proyectos';
+
+interface Props {
+  lang: Lang;
+  proyecto: Proyecto;
+  siguiente?: Proyecto;
+  headings: MarkdownHeading[];
+}
+
+const { lang, proyecto, siguiente, headings } = Astro.props;
+const d = proyecto.data;
+const t = useTranslations(lang);
+
+const filas: Fila[] = [
+  { label: t('project.role'), value: d.rol },
+  { label: t('project.type'), value: d.tipo },
+  ...(d.anio ? [{ label: t('project.year'), value: d.anio }] : []),
+  { label: t('project.stack'), value: d.stack.join(' · ') },
+  ...(d.enlaces.demo ? [{ label: 'Demo', value: t('project.demo'), href: d.enlaces.demo }] : []),
+  ...(d.enlaces.codigo ? [{ label: 'GitHub', value: t('project.code'), href: d.enlaces.codigo }] : []),
+  ...(d.enlaces.web ? [{ label: 'URL', value: t('project.site'), href: d.enlaces.web }] : []),
+];
+const indice = headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout lang={lang} title={d.titulo} description={d.resumen}>
+  <article>
+    <header class="wrap g12 head">
+      <div class="hl">
+        <a class="back" href={`${path(lang)}#trabajo`}>← {t('project.back')}</a>
+        <span class="tag">{d.tipo}</span>
+        <h1 data-c="H1 Proyecto">
+          <span class="rise"><span>{d.titulo}</span></span>
+        </h1>
+        <p class="lede">{d.resumen}</p>
+      </div>
+      <Ficha class="sheet" titulo={d.titulo} etiqueta={d.anio} filas={filas} />
+    </header>
+
+    <figure class="wrap cover" data-c="Portada">
+      <div class="frame">
+        <span class="dim">{d.portada.width} px</span>
+        <Image src={d.portada} alt={d.portadaAlt} widths={[640, 1200, 1800]} sizes="(max-width: 1400px) 100vw, 1360px" loading="eager" />
+        {
+          d.anotaciones.map((a, i) => (
+            <span class="pin abs" style={`left:${a.x}%;top:${a.y}%`} aria-hidden="true">
+              {i + 1}
+            </span>
+          ))
+        }
+      </div>
+      {
+        d.anotaciones.length > 0 && (
+          <figcaption>
+            <ol class="ann">
+              {d.anotaciones.map((a, i) => (
+                <li>
+                  <b>{String(i + 1).padStart(2, '0')}</b>
+                  {a.texto}
+                </li>
+              ))}
+            </ol>
+          </figcaption>
+        )
+      }
+    </figure>
+
+    <div class="wrap g12 body">
+      {
+        indice.length > 0 && (
+          <nav class="toc" aria-label="Índice">
+            <ol>
+              {indice.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <div class="prose" data-c="Contenido (.md)">
+        <slot />
+      </div>
+    </div>
+
+    {
+      siguiente && (
+        <a class="wrap next" href={path(lang, `proyectos/${slugOf(siguiente)}`)}>
+          <span class="tag">{t('project.next')}</span>
+          <span class="nt">{siguiente.data.titulo} →</span>
+        </a>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .head {
+    align-items: end;
+    padding-block: clamp(32px, 5vw, 72px) clamp(40px, 5vw, 64px);
+  }
+  .hl {
+    grid-column: 1 / span 8;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .back {
+    margin-bottom: 12px;
+    font: 500 var(--t-sm) / 1 var(--f-mono);
+    color: var(--dim);
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--sig);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(3rem, 10vw, 9rem);
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'wdth' 75, 'opsz' 96;
+  }
+  .lede {
+    max-width: 52ch;
+    margin: 0;
+    font-size: var(--t-lead);
+    color: var(--dim);
+  }
+  .head :global(.sheet) {
+    grid-column: 9 / span 4;
+  }
+
+  .cover {
+    margin-block: 0;
+    margin-inline: auto;
+  }
+  .frame {
+    position: relative;
+    padding: 14px;
+    margin-top: 16px;
+  }
+  .frame::before,
+  .frame::after {
+    content: '';
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--sig);
+  }
+  .frame::before {
+    top: 0;
+    left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .frame::after {
+    right: 0;
+    bottom: 0;
+    border-left: 0;
+    border-top: 0;
+  }
+  .frame :global(img) {
+    width: 100%;
+  }
+  .dim {
+    position: absolute;
+    top: -4px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    translate: 0 -100%;
+    font: 400 10px / 1 var(--f-mono);
+    color: var(--dim);
+  }
+  .dim::before,
+  .dim::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .pin {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--sig);
+    color: var(--sig-ink);
+    font: 600 12px / 1 var(--f-mono);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--sig) 30%, transparent);
+  }
+  .ann {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin: 12px 0 0;
+    padding: 0 14px;
+    list-style: none;
+  }
+  .ann li {
+    font: 400 var(--t-sm) / 1.5 var(--f-mono);
+    color: var(--dim);
+  }
+  .ann b {
+    margin-right: 6px;
+    color: var(--sig);
+    font-weight: 600;
+  }
+
+  .body {
+    padding-block: var(--sec);
+  }
+  .toc {
+    grid-column: 1 / span 3;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+  }
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+    counter-reset: toc;
+  }
+  .toc li {
+    border-bottom: 1px solid var(--line);
+    counter-increment: toc;
+  }
+  .toc a {
+    display: block;
+    padding-block: 10px;
+    font: 400 var(--t-sm) / 1.4 var(--f-mono);
+    color: var(--dim);
+    text-decoration: none;
+  }
+  .toc a::before {
+    content: counter(toc, decimal-leading-zero) '  ';
+    color: var(--sig);
+  }
+  .toc a:hover {
+    color: var(--fg);
+  }
+  .prose {
+    grid-column: 5 / span 8;
+  }
+  .prose :global(h2) {
+    scroll-margin-top: 24px;
+  }
+
+  .next {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-block: clamp(40px, 6vw, 80px);
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .nt {
+    font-size: var(--t-h3);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'wdth' 75, 'opsz' 96;
+    transition: color 0.15s;
+  }
+  .next:hover .nt {
+    color: var(--sig);
+  }
+  @media (max-width: 760px) {
+    .toc {
+      position: static;
+    }
+  }
+</style>

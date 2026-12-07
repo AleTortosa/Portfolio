@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+import { languages, type Lang } from '../../../i18n/ui';
+import { getProyectos, slugOf } from '../../../lib/proyectos';
+
+// Una página por cada .md de cada idioma.
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of Object.keys(languages) as Lang[]) {
+    const proyectos = await getProyectos(lang);
+    proyectos.forEach((proyecto, i) => {
+      paths.push({
+        params: { lang, slug: slugOf(proyecto) },
+        props: { proyecto, siguiente: proyectos[(i + 1) % proyectos.length] },
+      });
+    });
+  }
+  return paths;
+}
+
+const { proyecto, siguiente } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const { Content, headings } = await render(proyecto);
+---
+
+<ProjectLayout lang={lang} proyecto={proyecto} siguiente={siguiente.id !== proyecto.id ? siguiente : undefined} headings={headings}>
+  <Content />
+</ProjectLayout>

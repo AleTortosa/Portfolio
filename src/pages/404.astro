@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout lang="es" title="404">
+  <section class="wrap nf">
+    <p class="eyebrow">Error 404 · Not found</p>
+    <h1>Esta página no está en el plano.</h1>
+    <p><a class="btn" href="/es/">Volver al inicio →</a> <a class="btn btn--ghost" href="/en/">Back home →</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: clamp(64px, 12vw, 160px);
+  }
+  h1 {
+    max-width: 14ch;
+    margin: 0 0 32px;
+    font-size: clamp(2.4rem, 7vw, 6rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'wdth' 75, 'opsz' 96;
+  }
+  p:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
